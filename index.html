@@ -47,12 +47,14 @@
   /* 舞台：居中卡片，移动端优先 */
   .stage{
     position:relative;z-index:1;
-    min-height:100%;min-height:100dvh;
-    display:flex;align-items:center;justify-content:center;
+    height:100%;height:100dvh;
+    display:flex;align-items:flex-start;justify-content:center;
+    overflow-y:auto;overflow-x:hidden;
     padding:24px 16px calc(24px + env(safe-area-inset-bottom));
   }
   .card{
     width:100%;max-width:440px;
+    margin:auto;
     background:var(--card);
     border-radius:32px;
     box-shadow:var(--shadow);
@@ -168,14 +170,14 @@
 
   /* 小日历 */
   .cal{
-    margin-top:16px;background:#FFF9F0;border:2px solid var(--line);
-    border-radius:22px;padding:14px 12px 10px;
+    margin-top:14px;background:#FFF9F0;border:2px solid var(--line);
+    border-radius:20px;padding:10px 10px 8px;
   }
-  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
-  .cal-title{font-weight:800;font-size:16px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .cal-title{font-weight:800;font-size:15px;}
   .cal-nav{
     appearance:none;border:none;cursor:pointer;font-family:inherit;
-    width:34px;height:34px;border-radius:50%;font-size:20px;font-weight:900;
+    width:30px;height:30px;border-radius:50%;font-size:18px;font-weight:900;
     color:var(--coral);background:#FFF0F0;line-height:1;
     transition:transform .1s, opacity .15s;
   }
@@ -183,12 +185,12 @@
   .cal-nav[disabled]{opacity:.3;cursor:not-allowed;color:var(--ink-soft);background:#F3ECE3;}
   .cal-week{
     display:grid;grid-template-columns:repeat(7,1fr);gap:2px;
-    font-size:12px;color:var(--ink-soft);text-align:center;margin-bottom:4px;
+    font-size:11px;color:var(--ink-soft);text-align:center;margin-bottom:2px;
   }
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
   .cal-day{
     aspect-ratio:1/1;display:grid;place-items:center;
-    border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;
+    border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;
     background:#fff;border:2px solid transparent;position:relative;
     transition:.15s;
   }
@@ -205,15 +207,15 @@
   .cal-day:not(.past):not(.blank):not(.pick):active{transform:scale(.9);}
 
   /* 时间点 */
-  .time-wrap{margin-top:16px;animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both;}
-  .time-label{font-weight:800;font-size:15px;text-align:center;margin:0 0 10px;}
+  .time-wrap{margin-top:14px;animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both;}
+  .time-label{font-weight:800;font-size:14px;text-align:center;margin:0 0 8px;}
   .time-row{
-    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
-    max-height:132px;overflow-y:auto;padding:2px;
+    display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+    max-height:108px;overflow-y:auto;padding:2px;
   }
   .time-chip{
-    cursor:pointer;user-select:none;font-weight:700;font-size:14px;
-    padding:9px 14px;border-radius:14px;background:#fff;
+    cursor:pointer;user-select:none;font-weight:700;font-size:13px;
+    padding:8px 12px;border-radius:13px;background:#fff;
     border:2px solid var(--line);color:var(--ink);transition:.15s;
     font-variant-numeric:tabular-nums;
   }
