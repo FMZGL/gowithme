@@ -1,0 +1,658 @@
+<style>
+  /* ---------- 只提供一套明亮糖果配色（刻意的单主题选择） ---------- */
+  :root{
+    --bg1:#FFF3E6;
+    --bg2:#FFE4EC;
+    --card:#FFFDF9;
+    --ink:#4A3B34;
+    --ink-soft:#8A756B;
+    --coral:#FF6B6B;
+    --coral-deep:#F0505A;
+    --yolk:#FFD23F;
+    --matcha:#7BC96F;
+    --blue:#6FB7FF;
+    --line:#F1E3D6;
+    --shadow:0 18px 40px -18px rgba(74,59,52,.45);
+    --font: "PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Heiti SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+
+  /* 漂浮的背景小食物 */
+  .floaties{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;}
+  .floaties span{
+    position:absolute;bottom:-40px;font-size:26px;opacity:.35;
+    animation:rise linear infinite;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.06));
+  }
+  @keyframes rise{
+    to{transform:translateY(-115vh) rotate(360deg);}
+  }
+
+  /* 舞台：居中卡片，移动端优先 */
+  .stage{
+    position:relative;z-index:1;
+    min-height:100%;min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .card{
+    width:100%;max-width:440px;
+    background:var(--card);
+    border-radius:32px;
+    box-shadow:var(--shadow);
+    border:2px solid #fff;
+    padding:26px 22px 30px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* 进度：四颗小食物 */
+  .progress{
+    display:flex;gap:10px;justify-content:center;margin-bottom:6px;
+  }
+  .progress b{
+    width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;font-size:16px;
+    background:#F6EEE4;border:2px solid transparent;
+    filter:grayscale(1) opacity(.5);
+    transition:.35s;
+  }
+  .progress b.on{
+    filter:none;background:#FFF6E9;border-color:var(--yolk);
+    transform:translateY(-2px) scale(1.08);
+  }
+
+  /* 屏幕切换 */
+  .screens{position:relative;}
+  .screen{
+    display:none;
+    animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both;
+  }
+  .screen.active{display:block;}
+  @keyframes pop{
+    from{opacity:0;transform:translateY(16px) scale(.97);}
+    to{opacity:1;transform:none;}
+  }
+
+  h1{font-size:26px;line-height:1.3;margin:16px 4px 6px;text-align:center;text-wrap:balance;}
+  h2{font-size:22px;line-height:1.35;margin:14px 4px 4px;text-align:center;text-wrap:balance;}
+  .sub{color:var(--ink-soft);text-align:center;font-size:14px;margin:0 6px 6px;}
+
+  /* 吉祥物 */
+  .mascot{
+    width:132px;height:132px;margin:6px auto 0;position:relative;
+    display:grid;place-items:center;
+  }
+  .mascot .plate{
+    position:absolute;bottom:6px;width:118px;height:26px;border-radius:50%;
+    background:radial-gradient(closest-side,#F4E4D2,#EAD5BE);
+  }
+  .mascot .face{
+    font-size:78px;line-height:1;
+    animation:bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-4deg);}}
+
+  /* 按钮 */
+  .btns{display:flex;flex-direction:column;gap:12px;margin-top:22px;position:relative;}
+  .btn{
+    appearance:none;border:none;cursor:pointer;
+    font-family:inherit;font-size:19px;font-weight:800;color:#fff;
+    padding:16px 20px;border-radius:20px;
+    box-shadow:0 8px 0 0 var(--coral-deep);
+    background:var(--coral);
+    transition:transform .08s ease, box-shadow .08s ease;
+    letter-spacing:.5px;
+  }
+  .btn:active{transform:translateY(6px);box-shadow:0 2px 0 0 var(--coral-deep);}
+  .btn.regret{
+    display:block;margin:20px auto 0;
+    background:var(--matcha);box-shadow:0 8px 0 0 #5FA855;
+  }
+  .btn.regret:active{box-shadow:0 2px 0 0 #5FA855;}
+  .bye .face{animation:bob 2.6s ease-in-out infinite;}
+  .btn.ghost{
+    background:#fff;color:var(--ink-soft);
+    box-shadow:0 4px 0 0 var(--line);border:2px solid var(--line);
+    font-size:16px;font-weight:700;
+  }
+  .btn.btn-no{
+    font-size:17px;font-weight:800;
+    transition:transform .25s cubic-bezier(.2,.9,.3,1.3), opacity .25s;
+  }
+  /* 第一屏两个按钮：等大、居中、不占满整行，更精致 */
+  #s0 .btns{align-items:center;gap:10px;}
+  #s0 .btn{width:100%;max-width:230px;font-size:17px;padding:13px 20px;border:2px solid transparent;box-shadow:0 6px 0 0 var(--coral-deep);display:flex;align-items:center;justify-content:center;line-height:1.4;}
+  #s0 .btn:active{box-shadow:0 2px 0 0 var(--coral-deep);}
+  #s0 .btn.ghost{border-color:var(--line);box-shadow:0 4px 0 0 var(--line);}
+
+  /* 选项卡片网格 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;}
+  .opt{
+    cursor:pointer;user-select:none;
+    background:#FFF9F0;border:2px solid var(--line);
+    border-radius:20px;padding:16px 10px;text-align:center;
+    transition:.18s;position:relative;
+  }
+  .opt .emo{font-size:34px;display:block;line-height:1;margin-bottom:8px;}
+  .opt .lab{font-weight:800;font-size:16px;}
+  .opt .hint{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .opt:active{transform:scale(.95);}
+  .opt.sel{
+    border-color:var(--coral);background:#FFF0F0;
+    box-shadow:0 10px 22px -12px var(--coral);
+    transform:translateY(-2px);
+  }
+  .opt.sel::after{
+    content:"✓";position:absolute;top:8px;right:10px;
+    color:#fff;background:var(--coral);border-radius:50%;
+    width:22px;height:22px;font-size:14px;display:grid;place-items:center;font-weight:900;
+    animation:pop .3s cubic-bezier(.2,.9,.3,1.3) both;
+  }
+
+  /* 小日历 */
+  .cal{
+    margin-top:16px;background:#FFF9F0;border:2px solid var(--line);
+    border-radius:22px;padding:14px 12px 10px;
+  }
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .cal-title{font-weight:800;font-size:16px;}
+  .cal-nav{
+    appearance:none;border:none;cursor:pointer;font-family:inherit;
+    width:34px;height:34px;border-radius:50%;font-size:20px;font-weight:900;
+    color:var(--coral);background:#FFF0F0;line-height:1;
+    transition:transform .1s, opacity .15s;
+  }
+  .cal-nav:active{transform:scale(.9);}
+  .cal-nav[disabled]{opacity:.3;cursor:not-allowed;color:var(--ink-soft);background:#F3ECE3;}
+  .cal-week{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:2px;
+    font-size:12px;color:var(--ink-soft);text-align:center;margin-bottom:4px;
+  }
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-day{
+    aspect-ratio:1/1;display:grid;place-items:center;
+    border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;
+    background:#fff;border:2px solid transparent;position:relative;
+    transition:.15s;
+  }
+  .cal-day.blank{background:transparent;cursor:default;}
+  .cal-day.past{color:#CDBFB4;cursor:not-allowed;background:transparent;font-weight:500;}
+  .cal-day.today::after{
+    content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--coral);
+  }
+  .cal-day.pick{
+    color:#fff;background:var(--coral);border-color:var(--coral-deep);
+    box-shadow:0 8px 16px -8px var(--coral);transform:translateY(-1px);
+  }
+  .cal-day.pick.today::after{background:#fff;}
+  .cal-day:not(.past):not(.blank):not(.pick):active{transform:scale(.9);}
+
+  /* 时间点 */
+  .time-wrap{margin-top:16px;animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both;}
+  .time-label{font-weight:800;font-size:15px;text-align:center;margin:0 0 10px;}
+  .time-row{
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+    max-height:132px;overflow-y:auto;padding:2px;
+  }
+  .time-chip{
+    cursor:pointer;user-select:none;font-weight:700;font-size:14px;
+    padding:9px 14px;border-radius:14px;background:#fff;
+    border:2px solid var(--line);color:var(--ink);transition:.15s;
+    font-variant-numeric:tabular-nums;
+  }
+  .time-chip:active{transform:scale(.93);}
+  .time-chip.sel{
+    background:var(--matcha);border-color:#5FA855;color:#fff;
+    box-shadow:0 8px 16px -9px var(--matcha);
+  }
+
+  /* 自己写想吃的 */
+  .food-input-wrap{margin-top:14px;animation:pop .3s cubic-bezier(.2,.9,.3,1.3) both;}
+  .food-input{
+    width:100%;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);
+    padding:14px 16px;border-radius:16px;background:#fff;
+    border:2px solid var(--coral);box-shadow:0 8px 18px -12px var(--coral);
+    outline:none;text-align:center;
+  }
+  .food-input::placeholder{color:#C9B7AC;font-weight:500;}
+
+  .next{margin-top:20px;}
+  .next[disabled]{opacity:.45;filter:grayscale(.3);cursor:not-allowed;}
+
+  /* 最后一屏 */
+  .final .big{font-size:60px;text-align:center;margin:4px 0 2px;animation:bob 2.2s ease-in-out infinite;}
+  .summary{
+    background:#FFF6E9;border:2px dashed var(--yolk);
+    border-radius:20px;padding:16px 16px;margin:16px 4px 0;
+    font-size:17px;line-height:1.7;text-align:center;
+  }
+  .summary .hl{color:var(--coral-deep);font-weight:900;}
+  .stamp{
+    margin:18px auto 4px;width:150px;height:150px;position:relative;display:grid;place-items:center;
+  }
+  .stamp .ring{
+    position:absolute;inset:0;border:5px solid var(--coral);border-radius:50%;
+    opacity:.9;transform:rotate(-8deg);
+  }
+  .stamp .txt{color:var(--coral);font-weight:900;font-size:30px;letter-spacing:4px;line-height:1.2;text-align:center;}
+  /* 最后一屏：确认 + 留名字 */
+  .rsvp-box{display:flex;flex-direction:column;gap:12px;margin-top:16px;}
+  .rsvp-box .btn{width:100%;}
+  .send-state{min-height:18px;margin:2px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--matcha);}
+  .send-state.err{color:var(--coral-deep);}
+  #s3 #restartBtn{display:block;margin:16px auto 0;max-width:200px;width:100%;font-size:15px;padding:12px;}
+
+  canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:5;}
+
+  .tip{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:14px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;}
+    .floaties{display:none;}
+  }
+  @media (max-width:360px){
+    h1{font-size:23px;} .mascot .face{font-size:66px;}
+  }
+</style>
+  <div class="floaties" id="floaties" aria-hidden="true"></div>
+
+  <!-- 给 Netlify 部署时识别用的隐藏表单（本地打开无效，部署后才会真正提交） -->
+  <form name="rsvp" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="text" name="from" />
+    <input type="text" name="when" />
+    <input type="text" name="food" />
+    <input type="text" name="at" />
+    <input type="text" name="bot-field" />
+  </form>
+
+  <div class="stage">
+    <main class="card" role="main">
+      <div class="progress" id="progress" aria-hidden="true">
+        <b data-step="0">🍽️</b>
+        <b data-step="1">📅</b>
+        <b data-step="2">🍜</b>
+        <b data-step="3">💌</b>
+      </div>
+
+      <div class="screens">
+
+        <!-- 屏 1：邀请 -->
+        <section class="screen active" id="s0">
+          <div class="mascot"><div class="plate"></div><div class="face">🍚</div></div>
+          <h1 id="q0">要不要和我一起去吃饭呀？</h1>
+          <p class="sub">一顿饭的时间，聊聊天嘛～</p>
+          <div class="btns">
+            <button class="btn" id="yesBtn">好呀好呀！🥰</button>
+            <button class="btn ghost btn-no" id="noBtn">再考虑一下…</button>
+          </div>
+          <p class="tip">（悄悄说：拒绝按钮好像有点怕生）</p>
+        </section>
+
+        <!-- 屏 2：什么时候（挑一天 + 选时间点） -->
+        <section class="screen" id="s1">
+          <h2>太好啦！挑个日子吧 📅</h2>
+          <p class="sub">先点一天，再选个具体时间</p>
+
+          <div class="cal">
+            <div class="cal-head">
+              <button class="cal-nav" id="prevM" aria-label="上个月">‹</button>
+              <div class="cal-title" id="calTitle"></div>
+              <button class="cal-nav" id="nextM" aria-label="下个月">›</button>
+            </div>
+            <div class="cal-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+
+          <div class="time-wrap" id="timeWrap" hidden>
+            <p class="time-label" id="timeLabel">⏰ 那天几点见？</p>
+            <div class="time-row" id="timeRow"></div>
+          </div>
+
+          <button class="btn next" id="next1" disabled>下一步 →</button>
+        </section>
+
+        <!-- 屏 3：吃什么 -->
+        <section class="screen" id="s2">
+          <h2>想吃点什么呢？</h2>
+          <p class="sub">选一个，或者选「你说了算」</p>
+          <div class="grid" id="foodGrid">
+            <div class="opt" data-val="火锅"><span class="emo">🍲</span><span class="lab">火锅</span></div>
+            <div class="opt" data-val="烧烤"><span class="emo">🍢</span><span class="lab">烧烤</span></div>
+            <div class="opt" data-val="日料"><span class="emo">🍣</span><span class="lab">日料</span></div>
+            <div class="opt" data-val="螺蛳粉"><span class="emo">🍜</span><span class="lab">嗦碗粉</span></div>
+            <div class="opt" data-val="甜品下午茶"><span class="emo">🍰</span><span class="lab">甜品茶歇</span></div>
+            <div class="opt" data-val="__custom__" id="foodCustomOpt"><span class="emo">✏️</span><span class="lab">自己写</span></div>
+          </div>
+          <div class="food-input-wrap" id="foodInputWrap" hidden>
+            <input type="text" id="foodInput" class="food-input" maxlength="20"
+                   placeholder="想吃什么都写这儿～ 🍽️" autocomplete="off" />
+          </div>
+          <button class="btn next" id="next2" disabled>就这个！→</button>
+        </section>
+
+        <!-- 屏 4：不见不散 -->
+        <section class="screen final" id="s3">
+          <div class="big">🥳</div>
+          <h2>那就这么说定啦！</h2>
+          <div class="summary" id="summary"></div>
+
+          <div class="rsvp-box">
+            <input type="text" id="nameInput" class="food-input" maxlength="16"
+                   placeholder="怎么称呼你呀？（可留可不留）" autocomplete="off" />
+            <button class="btn" id="confirmBtn">确认赴约，告诉TA 💌</button>
+            <p class="send-state" id="sendState" role="status"></p>
+          </div>
+
+          <div class="stamp"><div class="ring"></div><div class="txt">不见<br>不散</div></div>
+          <button class="btn ghost" id="restartBtn">重新选一次</button>
+        </section>
+
+        <!-- 屏 5：下次再约（拒绝分支） -->
+        <section class="screen bye" id="sBye">
+          <div class="mascot"><div class="plate"></div><div class="face">🍙</div></div>
+          <h2>呜…那下次一定哦 🥺</h2>
+          <p class="sub">我先把好吃的都记下来，等你有空～</p>
+          <div class="summary bye-note">下次想吃饭了，<br>随时来找我呀 🫶</div>
+          <button class="btn regret" id="regretBtn">其实…我可以去！🥹</button>
+          <p class="tip">（这个按钮不会跑，放心点）</p>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <canvas class="confetti" id="confetti"></canvas>
+
+<script>
+/* ================= 可自定义区（改这里就能个性化） ================= */
+const CONFIG = {
+  question: "要不要和我一起去吃饭呀？", // 第一屏标题
+  // 拒绝按钮被戳时轮流出现的可怜话
+  noTexts: ["再考虑一下…","真的吗 🥺","再想想嘛～","人家会饿肚子的","这按钮抓不到啦","就吃一顿好不好","不许说不 😤"]
+};
+/* =============================================================== */
+
+document.getElementById('q0').textContent = CONFIG.question;
+
+const choice = { time:null, food:null };
+
+/* ---- 背景漂浮小食物 ---- */
+(function(){
+  const foods = ["🍜","🍕","🍣","🍦","🍡","🍤","🥟","🍩","🍥","🧋","🍧","🌮"];
+  const box = document.getElementById('floaties');
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');
+    s.textContent=foods[i%foods.length];
+    s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=(18+Math.random()*22)+'px';
+    s.style.animationDuration=(9+Math.random()*10)+'s';
+    s.style.animationDelay=(-Math.random()*12)+'s';
+    box.appendChild(s);
+  }
+})();
+
+/* ---- 屏幕切换 ---- */
+function goto(step){
+  document.querySelectorAll('.screen').forEach((s,i)=>s.classList.toggle('active', i===step));
+  document.querySelectorAll('#progress b').forEach((b,i)=>b.classList.toggle('on', i<=step));
+  if(step===3){ buildSummary(); }
+}
+
+/* ---- 屏1：Yes / 躲闪的 No ---- */
+document.getElementById('yesBtn').addEventListener('click',()=>{ pop(); goto(1); });
+
+let noIdx=0, noSettled=false;
+const noBtn=document.getElementById('noBtn');
+function dodge(){
+  if(noSettled) return;                 // 已定住：交给点击去「下次再约」
+  noIdx++;
+  if(noIdx >= CONFIG.noTexts.length){ settleNo(); return; }  // 跑完话就投降
+  noBtn.textContent = CONFIG.noTexts[noIdx];
+  const dx=(Math.random()*2-1)*90, dy=(Math.random()*2-1)*36;
+  const scale=Math.max(.5, 1-noIdx*0.08);
+  noBtn.style.transform=`translate(${dx}px,${dy}px) scale(${scale})`;
+  noBtn.style.opacity=Math.max(.35, 1-noIdx*0.09);
+}
+function settleNo(){                     // 定在原地、恢复大小，从此可以被点到
+  noSettled=true;
+  noBtn.textContent="再考虑一下好吗 😭";
+  noBtn.style.transform="";
+  noBtn.style.opacity="";
+}
+noBtn.addEventListener('mouseenter',dodge);
+noBtn.addEventListener('click',(e)=>{
+  if(noSettled){ goBye(); return; }
+  e.preventDefault(); dodge();
+});
+noBtn.addEventListener('touchstart',(e)=>{
+  if(noSettled){ goBye(); return; }      // 定住后就放行去下一页
+  e.preventDefault(); dodge();
+},{passive:false});
+
+const next1=document.getElementById('next1');
+const next2=document.getElementById('next2');
+next1.addEventListener('click',()=>goto(2));
+next2.addEventListener('click',()=>goto(3));
+
+/* ---- 吃什么：预设卡片 or 自己输入 ---- */
+const foodGrid=document.getElementById('foodGrid');
+const foodInputWrap=document.getElementById('foodInputWrap');
+const foodInput=document.getElementById('foodInput');
+foodGrid.addEventListener('click',e=>{
+  const opt=e.target.closest('.opt'); if(!opt) return;
+  foodGrid.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  opt.classList.add('sel');
+  if(opt.dataset.val==='__custom__'){
+    foodInputWrap.hidden=false;
+    foodInput.focus();
+    choice.food=foodInput.value.trim()||null;   // 还没打字就先锁住
+    next2.disabled=!choice.food;
+  }else{
+    foodInputWrap.hidden=true;
+    choice.food=opt.dataset.val;
+    next2.disabled=false;
+  }
+});
+foodInput.addEventListener('input',()=>{
+  choice.food=foodInput.value.trim()||null;
+  next2.disabled=!choice.food;
+});
+
+/* ---- 小日历 + 时间点 ---- */
+const WEEK=['周日','周一','周二','周三','周四','周五','周六'];
+const today=new Date(); today.setHours(0,0,0,0);
+let viewY=today.getFullYear(), viewM=today.getMonth();
+let pickedDate=null, pickedTime=null;
+
+const calTitle=document.getElementById('calTitle');
+const calGrid=document.getElementById('calGrid');
+const prevM=document.getElementById('prevM');
+const nextM=document.getElementById('nextM');
+const timeWrap=document.getElementById('timeWrap');
+const timeRow=document.getElementById('timeRow');
+
+function sameDay(a,b){ return a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+
+function renderCalendar(){
+  calTitle.textContent=`${viewY} 年 ${viewM+1} 月`;
+  // 不允许翻到当前月之前
+  prevM.disabled = (viewY===today.getFullYear() && viewM===today.getMonth());
+  calGrid.innerHTML='';
+  const first=new Date(viewY,viewM,1).getDay();      // 当月1号是星期几
+  const days=new Date(viewY,viewM+1,0).getDate();    // 当月天数
+  for(let i=0;i<first;i++){
+    const b=document.createElement('div'); b.className='cal-day blank'; calGrid.appendChild(b);
+  }
+  for(let d=1;d<=days;d++){
+    const cell=document.createElement('div');
+    const date=new Date(viewY,viewM,d);
+    cell.className='cal-day';
+    cell.textContent=d;
+    if(sameDay(date,today)) cell.classList.add('today');
+    if(date<today){ cell.classList.add('past'); }
+    else{
+      cell.addEventListener('click',()=>{
+        pickedDate=date; pickedTime=null;
+        calGrid.querySelectorAll('.cal-day').forEach(c=>c.classList.remove('pick'));
+        cell.classList.add('pick');
+        renderTimes();
+        pop();
+        updateTimeChoice();
+      });
+    }
+    if(sameDay(date,pickedDate)) cell.classList.add('pick');
+    calGrid.appendChild(cell);
+  }
+}
+function renderTimes(){
+  timeWrap.hidden=false;
+  timeRow.innerHTML='';
+  for(let h=11;h<=21;h++){
+    for(const mm of ['00','30']){
+      if(h===21 && mm==='30') break;
+      const t=`${String(h).padStart(2,'0')}:${mm}`;
+      const chip=document.createElement('div');
+      chip.className='time-chip'; chip.textContent=t;
+      if(t===pickedTime) chip.classList.add('sel');
+      chip.addEventListener('click',()=>{
+        pickedTime=t;
+        timeRow.querySelectorAll('.time-chip').forEach(c=>c.classList.remove('sel'));
+        chip.classList.add('sel');
+        updateTimeChoice();
+      });
+      timeRow.appendChild(chip);
+    }
+  }
+}
+function updateTimeChoice(){
+  if(pickedDate && pickedTime){
+    const w=WEEK[pickedDate.getDay()];
+    choice.time=`${pickedDate.getMonth()+1}月${pickedDate.getDate()}日 ${w} ${pickedTime}`;
+    next1.disabled=false;
+  }else{
+    choice.time=null; next1.disabled=true;
+  }
+}
+prevM.addEventListener('click',()=>{ if(prevM.disabled) return; viewM--; if(viewM<0){viewM=11;viewY--;} renderCalendar(); });
+nextM.addEventListener('click',()=>{ viewM++; if(viewM>11){viewM=0;viewY++;} renderCalendar(); });
+function resetCalendar(){
+  viewY=today.getFullYear(); viewM=today.getMonth();
+  pickedDate=null; pickedTime=null;
+  timeWrap.hidden=true; timeRow.innerHTML='';
+  renderCalendar();
+}
+renderCalendar();
+
+/* ---- 汇总文案 ---- */
+function buildSummary(){
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const t=choice.time||"到时候";
+  const f=choice.food||"点点好吃的";
+  const timePhrase = `<span class="hl">${esc(t)}</span>`;
+  const foodPhrase = `一起去吃<span class="hl">${esc(f)}</span>`;
+  document.getElementById('summary').innerHTML =
+    `那就 ${timePhrase}，<br>${foodPhrase}！<br>记得空着肚子来哦 😋`;
+}
+
+/* ---- 拒绝分支：下次再约 ---- */
+function goBye(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('progress').style.visibility='hidden';
+  document.getElementById('sBye').classList.add('active');
+  pop();
+}
+function resetAll(){
+  choice.time=choice.food=null;
+  noIdx=0; noSettled=false;
+  noBtn.textContent=CONFIG.noTexts[0]; noBtn.style.transform=''; noBtn.style.opacity='';
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  next1.disabled=next2.disabled=true;
+  document.getElementById('progress').style.visibility='';
+  foodInputWrap.hidden=true; foodInput.value='';
+  sent=false; confirmBtn.disabled=false; confirmBtn.textContent='确认赴约，告诉TA 💌';
+  sendState.className='send-state'; sendState.textContent=''; nameInput.value='';
+  resetCalendar();
+}
+/* 反悔按钮：其实我可以去 → 直接答应，进入选时间 */
+document.getElementById('regretBtn').addEventListener('click',()=>{ resetAll(); pop(); goto(1); });
+
+/* ---- 提交给 Netlify 表单 ---- */
+const nameInput=document.getElementById('nameInput');
+const confirmBtn=document.getElementById('confirmBtn');
+const sendState=document.getElementById('sendState');
+let sent=false;
+confirmBtn.addEventListener('click',async ()=>{
+  if(sent) return;
+  const body=new URLSearchParams({
+    'form-name':'rsvp',
+    from: nameInput.value.trim() || '（对方没留名字）',
+    when: choice.time || '',
+    food: choice.food || '',
+    at: new Date().toLocaleString('zh-CN', {hour12:false})
+  });
+  confirmBtn.disabled=true;
+  sendState.className='send-state'; sendState.textContent='正在告诉TA… 📨';
+  try{
+    const r=await fetch('/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body.toString()});
+    if(!r.ok) throw new Error('bad status '+r.status);
+    sent=true;
+    confirmBtn.textContent='已送达 💌';
+    sendState.textContent='✅ 已经悄悄告诉TA啦，不见不散～';
+    pop(); burst();
+  }catch(err){
+    confirmBtn.disabled=false;
+    sendState.className='send-state err';
+    // 本地直接打开 file:// 会走到这里，属正常；部署到 Netlify 后即可提交
+    sendState.textContent = location.protocol==='file:'
+      ? '（本地预览无法提交，部署到 Netlify 后就能用啦）'
+      : '😵 没送出去，检查下网络再点一次～';
+  }
+});
+
+/* ---- 结束按钮 ---- */
+document.getElementById('restartBtn').addEventListener('click',()=>{ resetAll(); goto(0); });
+
+/* ---- 小回弹反馈 ---- */
+function pop(){ if(navigator.vibrate) navigator.vibrate(12); }
+
+/* ---- 五彩纸屑 ---- */
+const cv=document.getElementById('confetti'), ctx=cv.getContext('2d');
+let parts=[], raf=null;
+function size(){ cv.width=innerWidth; cv.height=innerHeight; }
+addEventListener('resize',size); size();
+function burst(){
+  const colors=['#FF6B6B','#FFD23F','#7BC96F','#6FB7FF','#FF9FB2','#FFF'];
+  for(let i=0;i<140;i++){
+    parts.push({
+      x:innerWidth/2+(Math.random()*2-1)*60, y:innerHeight*0.35,
+      vx:(Math.random()*2-1)*7, vy:-6-Math.random()*8,
+      g:0.22+Math.random()*0.12, s:6+Math.random()*7,
+      rot:Math.random()*6, vr:(Math.random()*2-1)*0.3,
+      c:colors[(Math.random()*colors.length)|0], life:0
+    });
+  }
+  if(!raf) raf=requestAnimationFrame(tick);
+}
+function tick(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{
+    p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+    ctx.fillStyle=p.c; ctx.globalAlpha=Math.max(0,1-p.life/150);
+    ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); ctx.restore();
+  });
+  parts=parts.filter(p=>p.y<cv.height+40 && p.life<170);
+  if(parts.length) raf=requestAnimationFrame(tick); else { raf=null; ctx.clearRect(0,0,cv.width,cv.height); }
+}
+</script>
