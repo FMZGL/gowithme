@@ -47,41 +47,39 @@
 
 ---
 
-## 📬 收到对方的选择（Netlify 表单）
+## 📬 收到对方的选择（Web3Forms → 邮件）
 
-页面里内置了一段隐藏表单，部署后 Netlify 会**自动识别**它：
+通过 [Web3Forms](https://web3forms.com) 把结果发到你的邮箱 —— 免费、无需后端、几乎不会出问题（不依赖 Netlify 表单系统）。
 
-```html
-<form name="rsvp" data-netlify="true" netlify-honeypot="bot-field" hidden>
-```
+**第一次配置（5 分钟，只需一次）**
 
-对方点「确认赴约」时，会提交这几个字段：
+1. 打开 [web3forms.com](https://web3forms.com)，用邮箱免费注册
+2. 按提示创建表单（Access Key），并**在注册时确认你的收件邮箱**
+3. 把拿到的 Access Key 填进 `index.html` 顶部的 `CONFIG`：
 
-| 字段 | 含义 |
-| --- | --- |
-| `from` | 对方留的称呼 |
-| `when` | 约定的日期 + 时间 |
-| `food` | 想吃什么 |
-| `at`   | 提交时间 |
+   ```js
+   const CONFIG = {
+     ...
+     web3formsKey: "粘贴你的Access Key",
+     web3formsSubject: "有人答应和你吃饭啦 🍚"   // 邮件标题，可改
+   };
+   ```
 
-**开启邮件通知（关键一步）**
-
-1. 进入你的 Netlify 站点 → **Forms** 板块
-2. **Form notifications → Add notification → Email notification**
-3. 填你的邮箱，表单选 `rsvp`，保存
-
-> 不同版本菜单位置略有差异，认准 “Form notifications / Email notification” 即可。
-
-之后对方一确认，你邮箱就会收到类似：
+之后对方点「确认赴约」，就会发到**你注册时的邮箱**，内容类似：
 
 ```
-from: 小明
+from_name: 小明
 when: 8月15日 周五 18:30
 food: 火锅
 at:   2026/8/15 20:03:11
 ```
 
-同时在 Netlify 的 **Forms** 后台也能看到所有历史记录。免费额度为每月 100 条提交，个人使用绰绰有余。
+> 免费额度为每月 250 条提交，个人使用绰绰有余。Web3Forms 后台也能查历史记录。
+
+**常见问题**
+- 点确认提示「还没配置密钥」→ 还没填 `web3formsKey`。
+- 点确认提示「…检查密钥后重试」→ Access Key 填错了或抄漏了。
+- 部署后测试 → 记得在 **Netlify 的网址**上测（本地双击 / claude 预览都发不出去）。
 
 ---
 
@@ -105,6 +103,6 @@ at:   2026/8/15 20:03:11
 
 ## ❓ 常见问题
 
-- **点确认没反应 / 提示发不出去？** 确认是在 Netlify 的网址上打开，而不是本地文件或预览链接。
-- **Forms 后台看不到表单？** 需要成功部署一次让 Netlify 识别隐藏表单；识别后提交一条测试记录即可出现。
+- **点确认没反应 / 提示发不出去？** 确认是在 Netlify 的网址上打开，而不是本地文件或 claude 预览链接。
+- **提示「还没配置密钥」？** 去 web3forms.com 拿 Access Key 填进 `CONFIG.web3formsKey`。
 - **想不依赖对方点确认？** 可以改成一到最后一屏就自动提交，或加一个留言框，按需扩展。
