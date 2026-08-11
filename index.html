@@ -613,17 +613,22 @@ confirmBtn.addEventListener('click',async ()=>{
   sendState.className='send-state'; sendState.textContent='正在告诉TA… 📨';
   try{
     const r=await fetch('/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body.toString()});
-    const reply=await r.text().catch(()=> '');
-    if(!r.ok) throw new Error('bad status '+r.status);
-    sent=true;
-    confirmBtn.textContent='已送达 💌';
-    // 诊断：如果响应是一大段页面 HTML，说明 Netlify 没把这次提交当表单处理
-    const looksLikePage=/<(html|form|div|body)|<!doctype/i.test(reply.slice(0,300));
-    sendState.className='send-state'+(looksLikePage?' err':'');
-    sendState.textContent = looksLikePage
-      ? '⚠️ 服务器返回的是普通页面，表单可能没被处理。请在 Netlify 的网址上测试，或告诉我再排查。'
-      : '✅ 已经悄悄告诉TA啦，不见不散～';
-    pop(); burst();
+    if(r.redirected){
+      // Netlify 处理成功后会重定向到成功页，fetch 跟随跳转后 redirected 为 true
+      sent=true;
+      confirmBtn.textContent='已送达 💌';
+      sendState.className='send-state';
+      sendState.textContent='✅ 已经悄悄告诉TA啦，不见不散～';
+      pop(); burst();
+    } else if(r.status===200){
+      confirmBtn.disabled=false;
+      sendState.className='send-state err';
+      sendState.textContent='⚠️ 服务器直接返回页面(200)，表单没有被 Netlify 处理。';
+    } else {
+      confirmBtn.disabled=false;
+      sendState.className='send-state err';
+      sendState.textContent='⚠️ 返回状态码 '+r.status+'，请在 Netlify 网址上重试。';
+    }
   }catch(err){
     confirmBtn.disabled=false;
     sendState.className='send-state err';
