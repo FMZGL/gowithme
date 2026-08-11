@@ -276,7 +276,7 @@
   <div class="floaties" id="floaties" aria-hidden="true"></div>
 
   <!-- 给 Netlify 部署时识别用的隐藏表单（本地打开无效，部署后才会真正提交） -->
-  <form name="rsvp" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <form name="rsvp" method="post" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
     <input type="text" name="from" />
     <input type="text" name="when" />
     <input type="text" name="food" />
@@ -613,10 +613,16 @@ confirmBtn.addEventListener('click',async ()=>{
   sendState.className='send-state'; sendState.textContent='正在告诉TA… 📨';
   try{
     const r=await fetch('/', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:body.toString()});
+    const reply=await r.text().catch(()=> '');
     if(!r.ok) throw new Error('bad status '+r.status);
     sent=true;
     confirmBtn.textContent='已送达 💌';
-    sendState.textContent='✅ 已经悄悄告诉TA啦，不见不散～';
+    // 诊断：如果响应是一大段页面 HTML，说明 Netlify 没把这次提交当表单处理
+    const looksLikePage=/<(html|form|div|body)|<!doctype/i.test(reply.slice(0,300));
+    sendState.className='send-state'+(looksLikePage?' err':'');
+    sendState.textContent = looksLikePage
+      ? '⚠️ 服务器返回的是普通页面，表单可能没被处理。请在 Netlify 的网址上测试，或告诉我再排查。'
+      : '✅ 已经悄悄告诉TA啦，不见不散～';
     pop(); burst();
   }catch(err){
     confirmBtn.disabled=false;
